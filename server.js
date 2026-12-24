@@ -834,11 +834,12 @@ sntRouter.get("/reservations/:id", async (req, res) => {
 // with the human-readable room_type_code from the catalog.
 sntRouter.get("/rooms", async (req, res) => {
   try {
-    const [data, roomTypeMap] = await Promise.all([
-      stayntouchGet(`/rooms?hotel_id=${STAYNTOUCH_HOTEL_ID}`),
+    // Every page: SNT returns 25 rooms by default, and the Lodge and Main House
+    // together have more than that.
+    const [rawRooms, roomTypeMap] = await Promise.all([
+      stayntouchGetAllPages(`/rooms?hotel_id=${STAYNTOUCH_HOTEL_ID}`),
       getRoomTypeMap(),
     ]);
-    const rawRooms = data.results || data.rooms || data || [];
 
     const rooms = rawRooms.map(r => {
       const roomTypeId = r.room_type_id != null ? String(r.room_type_id) : null;
